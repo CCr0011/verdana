@@ -96,7 +96,6 @@ class PedidoItem {
       'tipo_unidad': unidad,
       'cantidad': cantidad,
       'precio_unitario': precioUnitario,
-      'total': total,
     };
 
     if (id != null) data['id'] = id;

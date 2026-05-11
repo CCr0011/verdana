@@ -83,12 +83,49 @@ class OrderViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  // ================= CARGAR ITEMS =================
+  Future<void> loadPedidoItems(String pedidoId) async {
+    isLoading = true;
+    notifyListeners();
+
+    items.clear(); // 🔥 FIX
+    final data = await repository.getPedidoItems(pedidoId);
+    items = List.from(data);
+
+    isLoading = false;
+    notifyListeners();
+  }
+
+  // ================= ACTUALIZAR =================
+  Future<void> actualizarPedido({
+    required String pedidoId,
+    required String nombreCliente,
+  }) async {
+    await repository.actualizarPedido(
+      pedidoId: pedidoId,
+      nombreCliente: nombreCliente,
+      total: 0, // not used
+    );
+
+    await repository.actualizarItems(pedidoId: pedidoId, items: items);
+
+    // Update total after items
+    await repository.actualizarPedido(
+      pedidoId: pedidoId,
+      nombreCliente: nombreCliente,
+      total: total,
+    );
+  }
+
   // ================= PENDIENTES =================
   Future<void> loadPendientes() async {
     isLoading = true;
     notifyListeners();
 
-    pendientes = await repository.getPendientes();
+    pendientes.clear(); // 🔥 FIX
+
+    final data = await repository.getPendientes();
+    pendientes = data;
 
     isLoading = false;
     notifyListeners();
@@ -96,6 +133,11 @@ class OrderViewModel extends ChangeNotifier {
 
   Future<void> confirmar(String id) async {
     await repository.confirmarPedido(id);
+    await loadPendientes();
+  }
+
+  Future<void> eliminarPedido(String id) async {
+    await repository.eliminarPedido(id);
     await loadPendientes();
   }
 }
