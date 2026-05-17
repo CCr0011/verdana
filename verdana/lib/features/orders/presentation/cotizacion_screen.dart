@@ -140,14 +140,6 @@ class _CotizacionScreenState extends State<CotizacionScreen> {
 
       await orderVM.guardarPedido(nombre);
 
-      // Generar PDF con los cambios
-      await PdfService.generarPdf(
-        cliente: nombre,
-        items: List<PedidoItem>.from(orderVM.items),
-        total: orderVM.total,
-        nombreArchivo: 'cotizacion_$nombre',
-      );
-
       // Eliminar el pedido anterior
       await orderVM.eliminarPedido(widget.pedido!.id);
 
@@ -164,28 +156,6 @@ class _CotizacionScreenState extends State<CotizacionScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
-      );
-    }
-  }
-
-  Future<void> _compartirPdf() async {
-    if (widget.pedido == null) return;
-
-    try {
-      final items = await orderVM.repository.getPedidoItems(widget.pedido!.id);
-      await PdfService.generarPdf(
-        cliente: widget.pedido!.nombreCliente,
-        items: items,
-        total: widget.pedido!.total,
-        nombreArchivo: 'cotizacion_${widget.pedido!.nombreCliente}',
-      );
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Error al generar PDF: $e'),
-          backgroundColor: Colors.red,
-        ),
       );
     }
   }
@@ -430,34 +400,17 @@ class _CotizacionScreenState extends State<CotizacionScreen> {
                           child: const Text('Exportar PDF y guardar'),
                         )
                       else
-                        Row(
-                          children: [
-                            Expanded(
-                              child: ElevatedButton.icon(
-                                onPressed: orderVM.items.isEmpty
-                                    ? null
-                                    : _guardarCambios,
-                                icon: const Icon(Icons.save),
-                                label: const Text('Guardar cambios'),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.green,
-                                  foregroundColor: Colors.white,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: ElevatedButton.icon(
-                                onPressed: _compartirPdf,
-                                icon: const Icon(Icons.share),
-                                label: const Text('Compartir PDF'),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.green.shade700,
-                                  foregroundColor: Colors.white,
-                                ),
-                              ),
-                            ),
-                          ],
+                        ElevatedButton.icon(
+                          onPressed: orderVM.items.isEmpty
+                              ? null
+                              : _guardarCambios,
+                          icon: const Icon(Icons.save),
+                          label: const Text('Guardar cambios'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.green,
+                            foregroundColor: Colors.white,
+                            minimumSize: const Size(double.infinity, 50),
+                          ),
                         ),
                     ],
                   ),
